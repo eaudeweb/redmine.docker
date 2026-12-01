@@ -15,7 +15,7 @@ RUN echo '@use "custom" as *;' >> /theme/opale/src/sass/application.scss
 RUN npm run build
 
 # --- STAGE 2: BUILD REDMINE ---
-FROM redmine:7.0.1-bookworm
+FROM redmine:7.0.3-bookworm
 LABEL maintainer="<helpdesk@eaudeweb.ro>"
 
 
@@ -46,7 +46,7 @@ RUN mkdir -p ${REDMINE_LOCAL_PATH}/github \
     && git clone --depth 1 https://github.com/jkraemer/stopwatch.git \
     && git clone --depth 1 https://github.com/two-pack/redmine_xlsx_format_issue_exporter.git \
     && git clone --depth 1 https://github.com/mikitex70/redmine_drawio.git \
-    && git clone --depth 1 https://github.com/alphanodes/redmine_lightbox \
+    && git clone --depth 1 https://github.com/sk-ys/redmine_glightbox.git \
     && git clone --depth 1 -b 6.1-extended_watchers https://github.com/maxrossello/redmine_extended_watchers.git \
     && git clone --depth 1 https://github.com/jperelli/Redmine-Periodic-Task.git periodictask \
     && curl -fsSL -o /tmp/redmine_issues_tree_pr149.patch https://patch-diff.githubusercontent.com/raw/Loriowar/redmine_issues_tree/pull/149.patch \
