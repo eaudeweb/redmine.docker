@@ -47,7 +47,7 @@ RUN mkdir -p ${REDMINE_LOCAL_PATH}/github \
     && git clone --depth 1 https://github.com/two-pack/redmine_xlsx_format_issue_exporter.git \
     && git clone --depth 1 https://github.com/mikitex70/redmine_drawio.git \
     && git clone --depth 1 https://github.com/sk-ys/redmine_glightbox.git \
-    && git clone --depth 1 -b 6.1-extended_watchers https://github.com/maxrossello/redmine_extended_watchers.git \
+    && git clone --depth 1 -b 7.0-extended_watchers https://github.com/maxrossello/redmine_extended_watchers.git \
     && git clone --depth 1 https://github.com/jperelli/Redmine-Periodic-Task.git periodictask \
     && curl -fsSL -o /tmp/redmine_issues_tree_pr149.patch https://patch-diff.githubusercontent.com/raw/Loriowar/redmine_issues_tree/pull/149.patch \
     && git clone --depth 1 https://github.com/sk-ys/redmine_issue_hierarchy_filter.git \
@@ -93,6 +93,7 @@ ADD patches/imap_scan_multiple_folders.patch \
     patches/disable_subtask_tracker_inheritance.patch \
     patches/stopwatch_redmine7_context_menus.patch \
     patches/issue_hierarchy_filter_redmine7.patch \
+    patches/extended_watchers_ignore_archived_projects.patch \
     patches/issues_tree_rails8_routes.patch \
     # https://www.redmine.org/issues/44358
     patches/redmine_44358_images.patch \
@@ -110,6 +111,7 @@ RUN patch -p0 < redmineup_tags_sidebar.patch
 RUN patch -p0 < disable_subtask_tracker_inheritance.patch
 RUN patch -p0 < stopwatch_redmine7_context_menus.patch
 RUN patch -p0 < issue_hierarchy_filter_redmine7.patch
+RUN git -C plugins/redmine_extended_watchers apply ${REDMINE_PATH}/extended_watchers_ignore_archived_projects.patch
 RUN cd ${REDMINE_PATH}/plugins/redmine_issues_tree \
     && git apply /tmp/redmine_issues_tree_pr149.patch
 RUN patch -p0 < issues_tree_rails8_routes.patch
