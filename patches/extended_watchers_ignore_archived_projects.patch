@@ -1,0 +1,32 @@
+diff --git a/lib/extended_watchers_issue_patch.rb b/lib/extended_watchers_issue_patch.rb
+index 4576205..ac1e33d 100644
+--- a/lib/extended_watchers_issue_patch.rb
++++ b/lib/extended_watchers_issue_patch.rb
+@@ -33,8 +33,8 @@ module ExtendedWatchersIssuePatch
+         
+       watched_issues = []
+   
+-      prj_clause = options.nil? || options[:project].nil? ? "1=1" : " #{Project.table_name}.id = #{options[:project].id} AND #{Project.table_name}.status != #{Project::STATUS_ARCHIVED}"
+-      prj_clause << " OR (#{Project.table_name}.lft > #{options[:project].lft} AND #{Project.table_name}.rgt < #{options[:project].rgt} AND #{Project.table_name}.status != #{Project::STATUS_ARCHIVED})" if !options.nil? and !options[:project].nil? and options[:with_subprojects]
++      prj_clause = options.nil? || options[:project].nil? ? "1=1" : " #{Project.table_name}.id = #{options[:project].id}"
++      prj_clause << " OR (#{Project.table_name}.lft > #{options[:project].lft} AND #{Project.table_name}.rgt < #{options[:project].rgt})" if !options.nil? and !options[:project].nil? and options[:with_subprojects]
+       prj_clause = "(" + Project.allowed_to_condition(user, :view_issues) + ") AND (" + prj_clause + ")" if user.id and user.logged? and Setting.plugin_redmine_extended_watchers["policy"] == "protected"
+       
+       # NOTE: Issue from is aliased to 'subtasks' to cope with IssueQuery's :total_estimated_hours QueryColumn
+@@ -49,6 +49,7 @@ module ExtendedWatchersIssuePatch
+       ).select(:watchable_id)
+ 
+       watched_issues_clause = " OR ( #{Issue.table_name}.id IN (#{watched_issue_ids.to_sql})" +
++                              " AND #{Project.table_name}.status != #{Project::STATUS_ARCHIVED}" +
+                               " AND ( #{prj_clause} ) )" if user.id && user.logged?
+   
+       "( " + super(user, options) + "#{watched_issues_clause} ) "
+@@ -114,6 +115,8 @@ module ExtendedWatchersIssuePatch
+   module ExtendedWatchersIssueInstancePatch
+     
+     def visible?(usr=nil)
++      return false if project.archived?
++
+       return true if Setting.plugin_redmine_extended_watchers["policy"] == "extended" && self.indirect_watcher_users.include?(usr || User.current)
+       
+       (usr || User.current).allowed_to?(:view_issues, self.project, {issue: true}) do |role, user|
