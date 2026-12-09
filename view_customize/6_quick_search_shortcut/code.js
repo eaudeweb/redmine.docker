@@ -7,14 +7,14 @@ const initializeQuickSearchShortcut = () => {
 
   document.documentElement.dataset.quickSearchShortcutInitialized = 'true';
 
-  searchInput?.setAttribute('title', 'Ctrl+E to focus');
+  searchInput?.setAttribute('title', 'Ctrl+K to focus');
   projectTrigger?.setAttribute('title', 'Ctrl+P to focus');
   projectSearch?.setAttribute('title', 'Ctrl+P to focus');
 
   window.addEventListener('keydown', (event) => {
     if (!event.ctrlKey || event.altKey || event.metaKey) return;
 
-    if (event.code === 'KeyE' && searchInput) {
+    if (event.code === 'KeyK' && searchInput) {
       event.preventDefault();
       searchInput.focus();
       searchInput.select();
